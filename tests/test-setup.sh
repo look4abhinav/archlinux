@@ -23,9 +23,7 @@ trap cleanup EXIT
 TOOLS=(
 	base-devel
 	paru
-	tmux
 	stow
-	tmux-plugins
 	zsh
 	git
 	neovim
@@ -34,6 +32,7 @@ TOOLS=(
 	fonts
 	uv
 	docker
+	herdr
 	zen-browser
 	tree-sitter-cli
 	zoxide
@@ -43,7 +42,6 @@ TOOLS=(
 	bat
 	fd
 	btop
-	yazi
 )
 
 make_case() {
@@ -151,8 +149,8 @@ set -e
 ((status == 0)) || die "Successful setup simulation failed with status $status"
 assert_contains "$output" 'Setup completed in'
 expected_order=(
-	base-devel tmux stow tmux-plugins zsh git neovim services uv docker
-	tree-sitter-cli zoxide eza fzf ripgrep bat fd btop yazi
+	base-devel stow zsh git neovim services uv docker herdr
+	tree-sitter-cli zoxide eza fzf ripgrep bat fd btop
 )
 mapfile -t actual_order <"$tool_log"
 [[ ${actual_order[*]} == "${expected_order[*]}" ]] ||

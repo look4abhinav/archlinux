@@ -76,15 +76,21 @@ if ! sudo cmp -s -- "$CONFIG_TMP" "$CONFIG_FILE"; then
 	die "SDDM configuration verification failed: $CONFIG_FILE"
 fi
 
-print_status 'Enabling SDDM and the graphical target'
-if ! sudo systemctl enable sddm.service graphical.target; then
-	die 'Failed to enable sddm.service and graphical.target.'
+print_status 'Enabling SDDM and setting the graphical target as default'
+if ! sudo systemctl enable sddm.service; then
+	die 'Failed to enable sddm.service.'
+fi
+if ! sudo systemctl set-default graphical.target; then
+	die 'Failed to set graphical.target as the default target.'
 fi
 if ! systemctl is-enabled --quiet sddm.service; then
 	die 'sddm.service is not enabled after configuration.'
 fi
-if ! systemctl is-enabled --quiet graphical.target; then
-	die 'graphical.target is not enabled after configuration.'
+if ! default_target=$(systemctl get-default); then
+	die 'Failed to read the default systemd target.'
+fi
+if [[ $default_target != graphical.target ]]; then
+	die "Expected graphical.target as the default target, found: $default_target"
 fi
 
 print_success 'Wayland and SDDM setup complete.'

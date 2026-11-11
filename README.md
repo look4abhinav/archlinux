@@ -42,10 +42,10 @@ The PC profile installs:
 
 - Hyprland, SDDM with the bundled Maldives theme and Weston compositor, Waypaper, Hyprpaper, Waybar, Mako, Fuzzel, Hyprlock, and Hypridle.
 - NetworkManager, Bluetooth, PipeWire Pulse, WirePlumber, Polkit, and the user SSH agent.
-- Ghostty, Waybar, Thunar, Zed, Visual Studio Code, Signal Desktop, Zen Browser, and wlogout.
+- Ghostty, Waybar, Thunar, Zen Browser, and wlogout.
 - Clipboard, screenshot, thumbnail, OSD, and dock tooling used by the dotfiles.
 - JetBrainsMono Nerd Font, Inter, and the Bibata Modern Ice cursor theme.
-- Zsh, Git, GitHub CLI, Neovim, tmux, TPM, the latest stable Blink release, Ty, Ruff, uv, and all configured formatter and linter tooling.
+- Zsh, Git, GitHub CLI, Neovim, the latest stable Blink release, Herdr, Ty, Ruff, uv, and all configured formatter and linter tooling.
 - Docker, Docker Compose, and the complete CLI utility set.
 
 ### Server
@@ -53,7 +53,7 @@ The PC profile installs:
 The server profile omits GUI packages and installs:
 
 - Zsh, Git, GitHub CLI, OpenSSH, and the complete CLI development stack.
-- Neovim, tmux, TPM, Ty, Ruff, uv, and all configured formatter and linter tooling.
+- Neovim, Herdr, Ty, Ruff, uv, and all configured formatter and linter tooling.
 - Docker and Docker Compose with daemon access for the target user.
 - The same single-package dotfiles tree through GNU Stow.
 
@@ -63,15 +63,15 @@ Tool order is dependency-aware:
 
 1. Verify `base-devel`.
 2. Build Paru when needed.
-3. Clone TPM before Stow so its state remains outside the dotfiles repository.
-4. Clone or fast-forward the dotfiles repository and run Stow.
-5. Install TPM plugins using the stowed `tmux.conf`.
-6. Configure the Zsh login shell.
-7. Verify the stowed Git configuration.
-8. Smoke-test the stowed Neovim configuration.
-9. Configure SDDM, Weston, and desktop packages.
-10. Enable profile-specific services and fonts.
-11. Verify Docker and the remaining development tools.
+3. Clone or fast-forward the dotfiles repository and run Stow.
+4. Configure the Zsh login shell.
+5. Verify the stowed Git configuration.
+6. Smoke-test the stowed Neovim configuration.
+7. Configure SDDM, Weston, and desktop packages.
+8. Enable profile-specific services and fonts.
+9. Verify Docker.
+10. Install stable Herdr when needed and verify the installation and Zsh completions.
+11. Verify the remaining development tools.
 
 A failed tool is reported with its status, the final summary lists every failure, and `setup.sh` exits nonzero if any tool failed.
 
@@ -83,7 +83,7 @@ A failed tool is reported with its status, the final summary lists every failure
 - Uses `git pull --ff-only` and never rebases local work.
 - Clones into a temporary directory before moving a new checkout into place.
 - Refuses to adopt or overwrite conflicting home files automatically.
-- Ignores Git metadata, `AGENTS.md`, Python caches, and editor artifacts.
+- Ignores Git metadata, `AGENTS.md`, the root `README.md`, Python caches, and editor artifacts.
 
 The tracked `.gitconfig` is deployed by Stow. `tools/git.sh` only verifies it and never creates or overwrites the file.
 
@@ -97,7 +97,13 @@ The PC profile enables:
 
 The server profile enables `sshd.service`.
 
-The installer enables SDDM and the graphical target for the PC profile but does not start a display manager during setup. Reboot after completing installation.
+The Wayland setup enables only `sddm.service` and sets `graphical.target` as the default target for the PC profile. It does not start a display manager during setup. Reboot after completing installation.
+
+## Herdr
+
+Both profiles install stable Herdr with the official installer when `herdr` is not already available. The installer is downloaded to a temporary file, executed with `sh`, and removed afterward. Existing installations are verified without changing their channel or forcing an update.
+
+The verification uses `$HOME/.local/bin` on `PATH`, checks `herdr --version`, and requires nonempty output from `herdr completion zsh`.
 
 ## AUR Packages
 
@@ -164,8 +170,6 @@ Set `NO_COLOR=1` for plain output.
 └── tools
     ├── base-devel.sh
     ├── stow.sh
-    ├── tmux.sh
-    ├── tmux-plugins.sh
     ├── zsh.sh
     ├── git.sh
     ├── neovim.sh
@@ -174,6 +178,7 @@ Set `NO_COLOR=1` for plain output.
     ├── fonts.sh
     ├── uv.sh
     ├── docker.sh
+    ├── herdr.sh
     └── ...
 ```
 

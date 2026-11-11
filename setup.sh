@@ -66,7 +66,6 @@ PC_PACKAGES=(
 	less
 	neovim
 	openssh
-	poppler
 	python
 	ripgrep
 	ruff
@@ -75,12 +74,10 @@ PC_PACKAGES=(
 	stow
 	stylua
 	taplo-cli
-	tmux
 	tree-sitter-cli
 	ty
 	uv
 	yamlfmt
-	yazi
 	zoxide
 	zsh
 	bluez
@@ -88,7 +85,6 @@ PC_PACKAGES=(
 	bluetui
 	brightnessctl
 	cliphist
-	code
 	fontconfig
 	fuzzel
 	ghostty
@@ -109,7 +105,6 @@ PC_PACKAGES=(
 	qt5-wayland
 	qt6-wayland
 	sddm
-	signal-desktop
 	slurp
 	thunar
 	ttf-jetbrains-mono-nerd
@@ -120,13 +115,13 @@ PC_PACKAGES=(
 	wtype
 	xdg-desktop-portal-hyprland
 	xdg-utils
-	zed
 )
 
 SERVER_PACKAGES=(
 	base-devel
 	bat
 	btop
+	curl
 	dialog
 	docker
 	docker-compose
@@ -147,12 +142,10 @@ SERVER_PACKAGES=(
 	stow
 	stylua
 	taplo-cli
-	tmux
 	tree-sitter-cli
 	ty
 	uv
 	yamlfmt
-	yazi
 	zoxide
 	zsh
 )
@@ -160,9 +153,7 @@ SERVER_PACKAGES=(
 PC_TOOLS=(
 	base-devel
 	paru
-	tmux
 	stow
-	tmux-plugins
 	zsh
 	git
 	neovim
@@ -171,6 +162,7 @@ PC_TOOLS=(
 	fonts
 	uv
 	docker
+	herdr
 	zen-browser
 	tree-sitter-cli
 	zoxide
@@ -180,20 +172,18 @@ PC_TOOLS=(
 	bat
 	fd
 	btop
-	yazi
 )
 
 SERVER_TOOLS=(
 	base-devel
-	tmux
 	stow
-	tmux-plugins
 	zsh
 	git
 	neovim
 	services
 	uv
 	docker
+	herdr
 	tree-sitter-cli
 	zoxide
 	eza
@@ -202,15 +192,12 @@ SERVER_TOOLS=(
 	bat
 	fd
 	btop
-	yazi
 )
 
 KNOWN_TOOLS=(
 	base-devel
 	paru
-	tmux
 	stow
-	tmux-plugins
 	zsh
 	git
 	neovim
@@ -219,6 +206,7 @@ KNOWN_TOOLS=(
 	fonts
 	uv
 	docker
+	herdr
 	zen-browser
 	tree-sitter-cli
 	zoxide
@@ -228,7 +216,6 @@ KNOWN_TOOLS=(
 	bat
 	fd
 	btop
-	yazi
 )
 
 declare -A KNOWN_TOOL_LOOKUP=()

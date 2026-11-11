@@ -11,7 +11,6 @@ require_commands git stow mktemp mv rm
 
 DOTFILES_DIR="$HOME/dotfiles"
 DOTFILES_URL='https://github.com/look4abhinav/dotfiles.git'
-TPM_DIR="$HOME/.config/tmux/plugins/tpm"
 TEMP_DIR=
 
 cleanup() {
@@ -23,10 +22,6 @@ trap cleanup EXIT
 trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
-
-if [[ ! -d $TPM_DIR ]]; then
-	die "TPM is missing. Run tools/tmux.sh before stowing: $TPM_DIR"
-fi
 
 print_section 'Dotfiles repository'
 
@@ -74,6 +69,7 @@ if ! stow \
 	--ignore='(^|/)\.github(/|$)' \
 	--ignore='(^|/)\.gitignore$' \
 	--ignore='(^|/)AGENTS\.md$' \
+	--ignore='(^|/)README\.md$' \
 	--ignore='(^|/)\.ruff_cache(/|$)' \
 	--ignore='(^|/)__pycache__(/|$)' \
 	--ignore='\.py[co]$' \

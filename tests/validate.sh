@@ -50,6 +50,14 @@ else
 	print_warning 'shfmt not found; skipped'
 fi
 
+print_section 'Herdr tool tests'
+if bash "$REPO_DIR/tests/test-herdr.sh"; then
+	print_success 'Herdr tool tests passed'
+else
+	print_error 'Herdr tool tests failed'
+	status=1
+fi
+
 print_section 'Orchestration tests'
 if bash "$REPO_DIR/tests/test-setup.sh"; then
 	print_success 'Orchestration tests passed'
