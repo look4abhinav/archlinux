@@ -96,6 +96,8 @@ The PC profile enables:
 
 The server profile enables `sshd.service`.
 
+Stock Arch `sshd` permits password authentication. The services tool prints a warning after enabling it: install an `authorized_keys` file and consider setting `PasswordAuthentication no` before exposing the machine.
+
 The Wayland setup enables only `sddm.service` and sets `graphical.target` as the default target for the PC profile. It does not start a display manager during setup. Reboot after completing installation.
 
 ## Herdr

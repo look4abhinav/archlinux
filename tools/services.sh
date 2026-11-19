@@ -38,6 +38,8 @@ case "${SETUP_PROFILE:-}" in
 	server)
 		run_systemctl 'Enabling and starting sshd' \
 			sudo systemctl enable --now sshd.service
+		print_warning 'Stock Arch sshd permits password authentication.'
+		print_status 'Install an authorized_keys file and consider PasswordAuthentication no before exposing this machine.'
 		;;
 	*)
 		die 'SETUP_PROFILE must be pc or server.'
