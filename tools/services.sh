@@ -34,6 +34,13 @@ case "${SETUP_PROFILE:-}" in
 			sudo systemctl enable --now bluetooth.service
 		run_systemctl 'Enabling and starting the user SSH agent socket' \
 			systemctl --user enable --now ssh-agent.socket
+		if [[ -f $HOME/.config/systemd/user/cliphist-prune.timer ]]; then
+			run_systemctl 'Enabling and starting the clipboard history pruning timer' \
+				systemctl --user enable --now cliphist-prune.timer
+		else
+			print_warning 'The dotfiles do not provide cliphist-prune.timer.'
+			print_status 'A newer dotfiles checkout caps clipboard history at 500 entries.'
+		fi
 		;;
 	server)
 		run_systemctl 'Enabling and starting sshd' \

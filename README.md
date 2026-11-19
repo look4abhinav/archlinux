@@ -93,6 +93,9 @@ The PC profile enables:
 - `NetworkManager.service`
 - `bluetooth.service`
 - `ssh-agent.socket` for the target user
+- `cliphist-prune.timer` for the target user when the dotfiles provide it
+
+When the timer unit is absent, for example with an older dotfiles checkout, the services tool reports it and continues instead of failing.
 
 The server profile enables `sshd.service`.
 
