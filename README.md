@@ -81,8 +81,10 @@ A failed tool is reported with its status, the final summary lists every failure
 - Uses `git pull --ff-only` and never rebases local work.
 - Clones into a temporary directory before moving a new checkout into place.
 - Refuses to adopt or overwrite conflicting home files automatically.
-- Ignores Git metadata, `README.md`, `.env`, Python caches, and editor artifacts; `AGENTS.md` is stowed into `$HOME`.
+- Ignores Git metadata, `README.md`, `.env`, Python caches, and editor artifacts through the dotfiles repository's `.stow-local-ignore`; `AGENTS.md` is stowed into `$HOME`.
 - Uses `stow --restow --no-folding` so removed files do not leave dangling home-directory symlinks and ignored files stay out of `$HOME`.
+
+The ignore contract belongs to the dotfiles repository's `.stow-local-ignore` file. `tools/stow.sh` passes no ignore flags of its own, so changing what Stow skips requires updating the dotfiles repository, and this setup is coupled to that file's contents.
 
 The tracked `.gitconfig` is deployed by Stow. `tools/git.sh` only verifies it and never creates or overwrites the file.
 
