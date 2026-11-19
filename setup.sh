@@ -100,6 +100,7 @@ PC_PACKAGES=(
 	networkmanager
 	pavucontrol
 	pipewire-pulse
+	playerctl
 	polkit-kde-agent
 	qt5ct
 	qt5-wayland
@@ -108,8 +109,9 @@ PC_PACKAGES=(
 	slurp
 	thunar
 	ttf-jetbrains-mono-nerd
-	waybar
-	weston
+	quickshell
+	upower
+	uwsm
 	wl-clipboard
 	wireplumber
 	wtype
@@ -232,6 +234,14 @@ validate_tools 'PC_TOOLS' "${PC_TOOLS[@]}"
 validate_tools 'SERVER_TOOLS' "${SERVER_TOOLS[@]}"
 
 print_section 'System bootstrap'
+print_warning 'This installer performs a full system upgrade before the profile prompt.'
+confirm_system_upgrade() {
+	local answer
+	read -r -p 'Proceed with the full system upgrade? [y/N] ' answer || die 'Setup cancelled.'
+	[[ ${answer:-} == [yY] || ${answer:-} == [yY][eE][sS] ]] ||
+		die 'Setup cancelled by user.'
+}
+confirm_system_upgrade
 print_status 'Refreshing the system and ensuring dialog is installed'
 sudo pacman -Syu --needed --noconfirm dialog
 require_command dialog

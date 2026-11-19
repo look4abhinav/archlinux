@@ -20,7 +20,11 @@ die() {
 }
 
 ((EUID != 0)) || die 'Do not run this installer as root.'
-[[ -t 1 ]] || die 'An interactive terminal is required.'
+[[ -t 1 ]] || die 'An interactive terminal is required. stdout is not a TTY.'
+if [[ ! -t 0 ]]; then
+	[[ -r /dev/tty ]] || die 'An interactive terminal is required. stdin is not a TTY and /dev/tty is unavailable.'
+	exec </dev/tty
+fi
 command -v pacman >/dev/null 2>&1 || die 'Required command not found: pacman'
 command -v mktemp >/dev/null 2>&1 || die 'Required command not found: mktemp'
 command -v rm >/dev/null 2>&1 || die 'Required command not found: rm'

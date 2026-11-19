@@ -44,7 +44,11 @@ require_non_root() {
 }
 
 require_tty() {
-	[[ -t 1 ]] || die 'An interactive terminal is required.'
+	[[ -t 1 ]] || die 'An interactive terminal is required. stdout is not a TTY.'
+	if [[ ! -t 0 ]]; then
+		[[ -r /dev/tty ]] || die 'An interactive terminal is required. stdin is not a TTY and /dev/tty is unavailable.'
+		exec </dev/tty
+	fi
 }
 
 require_command() {

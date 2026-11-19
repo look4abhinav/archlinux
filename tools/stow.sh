@@ -43,11 +43,15 @@ if [[ -e $DOTFILES_DIR || -L $DOTFILES_DIR ]]; then
 		*) die "Unexpected dotfiles origin: $origin. Expected: $DOTFILES_URL" ;;
 	esac
 	print_status "Updating $DOTFILES_DIR"
-	if ! (
-		cd -- "$DOTFILES_DIR"
-		git pull --ff-only
-	); then
-		die 'Failed to update the dotfiles repository with a fast-forward pull.'
+	if [[ -n $(git -C "$DOTFILES_DIR" status --porcelain 2>/dev/null) ]]; then
+		print_warning 'The dotfiles working tree has local changes; skipping the update and stowing it as-is.'
+	else
+		if ! (
+			cd -- "$DOTFILES_DIR"
+			git pull --ff-only
+		); then
+			die 'Failed to update the dotfiles repository with a fast-forward pull.'
+		fi
 	fi
 else
 	TEMP_DIR=$(mktemp -d "${DOTFILES_DIR}.tmp.XXXXXX")
@@ -62,21 +66,9 @@ else
 fi
 
 print_section 'Stowing dotfiles'
-if ! stow \
+if ! stow --restow --no-folding \
 	--dir="$DOTFILES_DIR" \
 	--target="$HOME" \
-	--ignore='(^|/)\.git(/|$)' \
-	--ignore='(^|/)\.github(/|$)' \
-	--ignore='(^|/)\.gitignore$' \
-	--ignore='(^|/)AGENTS\.md$' \
-	--ignore='(^|/)README\.md$' \
-	--ignore='(^|/)\.ruff_cache(/|$)' \
-	--ignore='(^|/)__pycache__(/|$)' \
-	--ignore='\.py[co]$' \
-	--ignore='\.cache$' \
-	--ignore='\.sw[op]$' \
-	--ignore='~$' \
-	--ignore='(^|/)\.DS_Store$' \
 	.; then
 	print_error "Stow failed. Existing files in $HOME may conflict with the dotfiles package."
 	print_warning 'Inspect the reported paths, then remove or rename the conflicting files and rerun.'

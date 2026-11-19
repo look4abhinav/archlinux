@@ -50,6 +50,32 @@ else
 	print_warning 'shfmt not found; skipped'
 fi
 
+print_section 'Desktop manifest'
+if ! grep -qE '^[[:space:]]*quickshell$' "$REPO_DIR/setup.sh"; then
+	print_error 'PC_PACKAGES is missing quickshell'
+	status=1
+fi
+if ! grep -qE '^[[:space:]]*upower$' "$REPO_DIR/setup.sh"; then
+	print_error 'PC_PACKAGES is missing upower'
+	status=1
+fi
+if grep -qE '^[[:space:]]*waybar$' "$REPO_DIR/setup.sh"; then
+	print_error 'PC_PACKAGES still contains waybar'
+	status=1
+fi
+if ! grep -q 'stow --restow --no-folding' "$REPO_DIR/tools/stow.sh"; then
+	print_error 'tools/stow.sh is missing --restow --no-folding'
+	status=1
+fi
+
+print_section 'Stow deployment test'
+if bash "$REPO_DIR/tests/test-stow.sh"; then
+	print_success 'Stow deployment test passed'
+else
+	print_error 'Stow deployment test failed'
+	status=1
+fi
+
 print_section 'Herdr tool tests'
 if bash "$REPO_DIR/tests/test-herdr.sh"; then
 	print_success 'Herdr tool tests passed'

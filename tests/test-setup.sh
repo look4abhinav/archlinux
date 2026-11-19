@@ -82,7 +82,7 @@ if [[ ${DIALOG_CANCEL:-0} == 1 ]]; then
 fi
 for argument in "$@"; do
 	if [[ $argument == --menu ]]; then
-		printf 'server\n' >&2
+		printf '%s\n' "${DIALOG_PROFILE:-server}" >&2
 		break
 	fi
 done
@@ -108,10 +108,11 @@ run_case() {
 	local cancel=$1
 	local case_dir=$2
 	local tool_log=$3
+	local profile=${4:-server}
 	local output status
 
 	set +e
-	output=$(NO_COLOR=1 DIALOG_CANCEL="$cancel" TOOL_LOG="$tool_log" PATH="$case_dir/bin:$PATH" \
+	output=$(printf 'y\n' | NO_COLOR=1 DIALOG_CANCEL="$cancel" DIALOG_PROFILE="$profile" TOOL_LOG="$tool_log" PATH="$case_dir/bin:$PATH" \
 		script -qefc "bash '$case_dir/setup.sh'" /dev/null 2>&1)
 	status=$?
 	set -e
@@ -155,6 +156,23 @@ expected_order=(
 mapfile -t actual_order <"$tool_log"
 [[ ${actual_order[*]} == "${expected_order[*]}" ]] ||
 	die "Tool order mismatch: ${actual_order[*]}"
+
+print_section 'Orchestrator PC success path'
+case_dir=$(make_case pc-success '')
+tool_log="$TEST_ROOT/pc-order"
+set +e
+output=$(run_case 0 "$case_dir" "$tool_log" pc)
+status=$?
+set -e
+((status == 0)) || die "Successful PC setup simulation failed with status $status"
+assert_contains "$output" 'Profile: PC (full desktop)'
+expected_pc_order=(
+	base-devel paru stow zsh git neovim wayland services fonts uv docker herdr
+	zen-browser tree-sitter-cli zoxide eza fzf ripgrep bat fd btop
+)
+mapfile -t actual_pc_order <"$tool_log"
+[[ ${actual_pc_order[*]} == "${expected_pc_order[*]}" ]] ||
+	die "PC tool order mismatch: ${actual_pc_order[*]}"
 
 print_section 'Orchestrator tool failure path'
 case_dir=$(make_case tool-failure neovim)

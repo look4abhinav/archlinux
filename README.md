@@ -10,29 +10,27 @@ The installer supports two profiles:
 ## Requirements
 
 - A fresh or existing Arch Linux installation.
-- An interactive terminal.
+- An interactive terminal with both stdin and stdout attached to a TTY.
 - A non-root user with working `sudo` access.
 - Working internet access.
+- GitHub authentication while the repositories are private.
 
 Do not run the installer as root.
 
 ## Quick Start
 
-```bash
-curl -sL https://look4abhinav.in/archlinux | bash
-```
-
-The bootstrap performs a full system upgrade when Git is missing, clones the current default branch into a temporary directory, runs `setup.sh`, and removes the temporary clone.
-
-For a local checkout:
+The repositories are currently private. Authenticate with GitHub before cloning:
 
 ```bash
+gh auth login
 git clone https://github.com/look4abhinav/archlinux.git ~/archlinux
 cd ~/archlinux
 ./setup.sh
 ```
 
-The first setup step refreshes pacman databases and installs `dialog`. It then asks for a profile and confirmation before installing the selected packages.
+A public one-liner will be documented once the repositories are public.
+
+The first setup step asks for confirmation, performs a full system upgrade, and installs `dialog`. It then asks for a profile and confirmation before installing the selected packages.
 
 ## Profiles
 
@@ -40,12 +38,12 @@ The first setup step refreshes pacman databases and installs `dialog`. It then a
 
 The PC profile installs:
 
-- Hyprland, SDDM with the bundled Maldives theme and Weston compositor, Waypaper, Hyprpaper, Waybar, Mako, Fuzzel, Hyprlock, and Hypridle.
-- NetworkManager, Bluetooth, PipeWire Pulse, WirePlumber, Polkit, and the user SSH agent.
-- Ghostty, Waybar, Thunar, Zen Browser, and wlogout.
-- Clipboard, screenshot, thumbnail, OSD, and dock tooling used by the dotfiles.
+- Hyprland, UWSM, SDDM, Waypaper, Hyprpaper, Quickshell, Mako, Fuzzel, Hyprlock, and Hypridle.
+- NetworkManager, Bluetooth, PipeWire Pulse, WirePlumber, Polkit, UPower, and the user SSH agent.
+- Ghostty, Thunar, Zen Browser, and wlogout.
+- Clipboard, screenshot, thumbnail, OSD, media control, and dock tooling used by the dotfiles.
 - JetBrainsMono Nerd Font, Inter, and the Bibata Modern Ice cursor theme.
-- Zsh, Git, GitHub CLI, Neovim, the latest stable Blink release, Herdr, Ty, Ruff, uv, and all configured formatter and linter tooling.
+- Zsh, Git, GitHub CLI, Neovim with blink.cmp, Herdr, Ty, Ruff, uv, and all configured formatter and linter tooling.
 - Docker, Docker Compose, and the complete CLI utility set.
 
 ### Server
@@ -67,7 +65,7 @@ Tool order is dependency-aware:
 4. Configure the Zsh login shell.
 5. Verify the stowed Git configuration.
 6. Smoke-test the stowed Neovim configuration.
-7. Configure SDDM, Weston, and desktop packages.
+7. Enable SDDM and install desktop packages.
 8. Enable profile-specific services and fonts.
 9. Verify Docker.
 10. Install stable Herdr when needed and verify the installation and Zsh completions.
@@ -83,7 +81,8 @@ A failed tool is reported with its status, the final summary lists every failure
 - Uses `git pull --ff-only` and never rebases local work.
 - Clones into a temporary directory before moving a new checkout into place.
 - Refuses to adopt or overwrite conflicting home files automatically.
-- Ignores Git metadata, `AGENTS.md`, the root `README.md`, Python caches, and editor artifacts.
+- Ignores Git metadata, `AGENTS.md`, `README.md`, `.env`, Python caches, and editor artifacts.
+- Uses `stow --restow --no-folding` so removed files do not leave dangling home-directory symlinks and ignored files stay out of `$HOME`.
 
 The tracked `.gitconfig` is deployed by Stow. `tools/git.sh` only verifies it and never creates or overwrites the file.
 
@@ -115,7 +114,7 @@ Paru builds the following packages when they are missing:
 - `wlogout`
 - `bibata-cursor-theme`
 
-AUR PKGBUILDs and default-branch clones are mutable by design. The installer uses temporary build directories, validates results, and propagates failures.
+AUR PKGBUILDs and default-branch clones are mutable by design. Paru may use its own cache and build directory. The installer validates results and propagates failures.
 
 ## Docker
 
@@ -144,7 +143,9 @@ Validation includes:
 - Bash syntax checks for every script.
 - ShellCheck when available.
 - shfmt formatting checks when available.
-- Pseudo-terminal orchestration tests covering success, tool failure, cancellation, and the non-TTY guard.
+- Stow deployment tests.
+- Herdr tool tests.
+- Pseudo-terminal orchestration tests covering server and PC success, tool failure, cancellation, and the non-TTY guard.
 
 Set `NO_COLOR=1` for plain output.
 
@@ -152,7 +153,7 @@ Set `NO_COLOR=1` for plain output.
 
 1. Run `gh auth login` if GitHub access is needed.
 2. Start a new login session so the Zsh shell and Docker group take effect.
-3. Run `exec $SHELL` when only reloading the current shell.
+3. Run `exec zsh` when only reloading the current shell.
 4. Run `newgrp docker` if Docker access is needed immediately.
 5. Reboot the PC profile to start SDDM.
 
@@ -165,7 +166,9 @@ Set `NO_COLOR=1` for plain output.
 ├── lib
 │   └── common.sh
 ├── tests
+│   ├── test-herdr.sh
 │   ├── test-setup.sh
+│   ├── test-stow.sh
 │   └── validate.sh
 └── tools
     ├── base-devel.sh
