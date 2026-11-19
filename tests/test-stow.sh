@@ -24,7 +24,7 @@ printf 'secret\n' >"$DOTFILES/.config/hypr/.env"
 printf 'example\n' >"$DOTFILES/.config/hypr/.env.example"
 printf 'agent\n' >"$DOTFILES/AGENTS.md"
 printf 'readme\n' >"$DOTFILES/README.md"
-printf '%s\n' '\.env$' '\.env\..*$' 'AGENTS\.md$' 'README\.md$' >"$DOTFILES/.stow-local-ignore"
+printf '%s\n' '\.env$' '\.env\..*$' 'README\.md$' >"$DOTFILES/.stow-local-ignore"
 
 print_section 'Stow deployment'
 if ! output=$(HOME="$TEST_HOME" NO_COLOR=1 bash "$REPO_DIR/tools/stow.sh" 2>&1); then
@@ -33,9 +33,9 @@ if ! output=$(HOME="$TEST_HOME" NO_COLOR=1 bash "$REPO_DIR/tools/stow.sh" 2>&1);
 fi
 
 [[ -L "$TEST_HOME/.config/hypr/hyprland.lua" ]] || die 'Tracked Hyprland file was not linked'
+[[ -L "$TEST_HOME/AGENTS.md" ]] || die 'AGENTS.md was not linked'
 [[ ! -e "$TEST_HOME/.config/hypr/.env" ]] || die '.env was incorrectly deployed'
 [[ ! -e "$TEST_HOME/.config/hypr/.env.example" ]] || die '.env.example was incorrectly deployed'
-[[ ! -e "$TEST_HOME/AGENTS.md" ]] || die 'AGENTS.md was incorrectly deployed'
 [[ ! -e "$TEST_HOME/README.md" ]] || die 'README.md was incorrectly deployed'
 
 print_success 'Stow deployment test passed.'
