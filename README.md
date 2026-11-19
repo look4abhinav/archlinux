@@ -104,6 +104,8 @@ The Wayland setup enables only `sddm.service` and sets `graphical.target` as the
 
 Both profiles install stable Herdr with the official installer when `herdr` is not already available. The installer is downloaded to a temporary file, executed with `sh`, and removed afterward. Existing installations are verified without changing their channel or forcing an update.
 
+The installer is intentionally unpinned: it always fetches the latest stable version by design. Its byte size and sha256 checksum are printed before execution, so a future incident can be tied to the exact artifact that ran.
+
 The verification uses `$HOME/.local/bin` on `PATH`, checks `herdr --version`, and requires nonempty output from `herdr completion zsh`.
 
 ## AUR Packages

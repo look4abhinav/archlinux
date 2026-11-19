@@ -7,7 +7,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/../lib/common.sh"
 
 require_non_root
-require_commands curl mktemp rm sh
+require_commands curl mktemp rm sh stat sha256sum
 
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -32,6 +32,16 @@ else
 	if ! curl -fsSL https://herdr.dev/install.sh --output "$INSTALLER"; then
 		die 'Failed to download the Herdr installer.'
 	fi
+	# The installer is intentionally unpinned (latest by design); logging the
+	# size and checksum keeps an audit trail of the exact artifact that ran.
+	if ! installer_size=$(stat -c %s "$INSTALLER"); then
+		die 'Unable to determine the Herdr installer size.'
+	fi
+	if ! installer_sha256=$(sha256sum "$INSTALLER"); then
+		die 'Unable to checksum the Herdr installer.'
+	fi
+	print_status "Herdr installer size: $installer_size bytes"
+	print_status "Herdr installer sha256: ${installer_sha256%% *}"
 	if ! sh "$INSTALLER"; then
 		die 'Herdr installation failed.'
 	fi
