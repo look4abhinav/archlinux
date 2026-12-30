@@ -80,43 +80,56 @@ PC_PACKAGES=(
 	yamlfmt
 	zoxide
 	zsh
+	adwaita-fonts
+	awww
 	bluez
 	bluez-utils
 	bluetui
+	breeze-icons
 	brightnessctl
-	cliphist
+	cava
+	ddcutil
 	fontconfig
-	fuzzel
 	ghostty
 	grim
-	hypridle
-	hyprlock
-	hyprpaper
+	gvfs
 	hyprland
+	hyprpicker
+	hyprsunset
+	imagemagick
+	imv
 	inter-font
 	kanshi
 	libnotify
-	mako
+	mpv
+	nautilus
+	nautilus-python
 	networkmanager
+	papirus-icon-theme
 	pavucontrol
 	pipewire-pulse
 	playerctl
-	polkit-kde-agent
-	qt5ct
-	qt5-wayland
+	plymouth
+	power-profiles-daemon
+	qt6ct
+	qt6-multimedia
+	qt6-multimedia-ffmpeg
 	qt6-wayland
-	sddm
-	slurp
-	thunar
-	ttf-jetbrains-mono-nerd
 	quickshell
+	satty
+	sddm
+	tesseract
+	ttf-jetbrains-mono-nerd
 	upower
 	uwsm
+	wf-recorder
 	wl-clipboard
 	wireplumber
 	wtype
 	xdg-desktop-portal-hyprland
 	xdg-utils
+	yazi
+	ydotool
 )
 
 SERVER_PACKAGES=(

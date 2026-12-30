@@ -38,11 +38,10 @@ The first setup step asks for confirmation, performs a full system upgrade, and 
 
 The PC profile installs:
 
-- Hyprland, UWSM, SDDM, Waypaper, Hyprpaper, Quickshell, Mako, Fuzzel, Hyprlock, and Hypridle.
-- NetworkManager, Bluetooth, PipeWire Pulse, WirePlumber, Polkit, UPower, and the user SSH agent.
-- Ghostty, Thunar, Zen Browser, and wlogout.
-- Clipboard, screenshot, thumbnail, OSD, media control, and dock tooling used by the dotfiles.
-- JetBrainsMono Nerd Font, Inter, and the Bibata Modern Ice cursor theme.
+- Hyprland, UWSM, SDDM, Plymouth, Quickshell (impasto shell for bar, lockscreen, idle, launcher, notifications, OSD, clipboard, capture, and session menu), and awww.
+- NetworkManager, Bluetooth, PipeWire Pulse, WirePlumber, Power Profiles Daemon, UPower, DDC/CI brightness control, and the user SSH agent.
+- Ghostty, Nautilus (with nautilus-python), yazi, Zen Browser, imv, mpv, cava, satty, tesseract, and screen recording tools.
+- Qt6 multimedia/theming, Papirus, WhiteSur, Breeze, Adwaita fonts, JetBrainsMono Nerd Font, Inter, and the Bibata Modern Ice cursor theme.
 - Zsh, Git, GitHub CLI, Neovim with blink.cmp, Herdr, Ty, Ruff, uv, and all configured formatter and linter tooling.
 - Docker, Docker Compose, and the complete CLI utility set.
 
@@ -65,8 +64,8 @@ Tool order is dependency-aware:
 4. Configure the Zsh login shell.
 5. Verify the stowed Git configuration.
 6. Smoke-test the stowed Neovim configuration.
-7. Enable SDDM and install desktop packages.
-8. Enable profile-specific services and fonts.
+7. Install impasto system assets and enable SDDM.
+8. Enable profile-specific services and verify fonts.
 9. Verify Docker.
 10. Install stable Herdr when needed and verify the installation and Zsh completions.
 11. Verify the remaining development tools.
@@ -95,15 +94,12 @@ The PC profile enables:
 - `NetworkManager.service`
 - `bluetooth.service`
 - `ssh-agent.socket` for the target user
-- `cliphist-prune.timer` for the target user when the dotfiles provide it
-
-When the timer unit is absent, for example with an older dotfiles checkout, the services tool reports it and continues instead of failing.
 
 The server profile enables `sshd.service`.
 
 Stock Arch `sshd` permits password authentication. The services tool prints a warning after enabling it: install an `authorized_keys` file and consider setting `PasswordAuthentication no` before exposing the machine.
 
-The Wayland setup enables only `sddm.service` and sets `graphical.target` as the default target for the PC profile. It does not start a display manager during setup. Reboot after completing installation.
+The Wayland setup sets Nautilus as the default file manager, links `~/Nextcloud/Wallpapers` to `~/.local/share/wallpapers` when present, and deploys the `impasto` SDDM, Plymouth, uinput, logind, PAM, and polkit files from `~/dotfiles/system/` after Stow has checked out the dotfiles. It sets the Plymouth theme and prints the commands to rebuild the initramfs and bootloader configuration, enables `sddm.service`, and sets `graphical.target` as the default target for the PC profile. It does not start a display manager during setup. Reboot after completing installation.
 
 ## Herdr
 
@@ -119,9 +115,10 @@ Paru builds the following packages when they are missing:
 
 - `paru`
 - `zen-browser-bin`
-- `waypaper`
-- `wlogout`
 - `bibata-cursor-theme`
+- `whitesur-icon-theme`
+- `wl-screenrec`
+- `mpvpaper`
 
 AUR PKGBUILDs and default-branch clones are mutable by design. Paru may use its own cache and build directory. The installer validates results and propagates failures.
 
