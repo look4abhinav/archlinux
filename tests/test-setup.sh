@@ -42,6 +42,12 @@ TOOLS=(
 	bat
 	fd
 	btop
+	atuin
+	carapace
+	delta
+	lazygit
+	mise
+	yazi
 )
 
 make_case() {
@@ -152,6 +158,7 @@ assert_contains "$output" 'Setup completed in'
 expected_order=(
 	base-devel stow zsh git neovim services uv docker herdr
 	tree-sitter-cli zoxide eza fzf ripgrep bat fd btop
+	atuin carapace delta lazygit mise yazi
 )
 mapfile -t actual_order <"$tool_log"
 [[ ${actual_order[*]} == "${expected_order[*]}" ]] ||
@@ -169,6 +176,7 @@ assert_contains "$output" 'Profile: PC (full desktop)'
 expected_pc_order=(
 	base-devel paru stow zsh git neovim wayland services fonts uv docker herdr
 	zen-browser tree-sitter-cli zoxide eza fzf ripgrep bat fd btop
+	atuin carapace delta lazygit mise yazi
 )
 mapfile -t actual_pc_order <"$tool_log"
 [[ ${actual_pc_order[*]} == "${expected_pc_order[*]}" ]] ||

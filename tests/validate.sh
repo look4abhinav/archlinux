@@ -63,6 +63,12 @@ for obsolete_pkg in waybar cliphist fuzzel hypridle hyprlock hyprpaper mako slur
 		status=1
 	fi
 done
+for modern_pkg in atuin bash-language-server git-delta lazygit lua-language-server marksman mise yazi; do
+	if ! grep -qE "^[[:space:]]*${modern_pkg}$" "$REPO_DIR/setup.sh"; then
+		print_error "setup.sh is missing ${modern_pkg}"
+		status=1
+	fi
+done
 if ! grep -q 'stow --restow --no-folding' "$REPO_DIR/tools/stow.sh"; then
 	print_error 'tools/stow.sh is missing --restow --no-folding'
 	status=1

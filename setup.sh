@@ -48,7 +48,9 @@ validate_tools() {
 }
 
 PC_PACKAGES=(
+	atuin
 	base-devel
+	bash-language-server
 	bat
 	btop
 	curl
@@ -61,9 +63,14 @@ PC_PACKAGES=(
 	fzf
 	github-cli
 	git
+	git-delta
 	htop
 	jq
+	lazygit
 	less
+	lua-language-server
+	marksman
+	mise
 	neovim
 	openssh
 	python
@@ -133,7 +140,9 @@ PC_PACKAGES=(
 )
 
 SERVER_PACKAGES=(
+	atuin
 	base-devel
+	bash-language-server
 	bat
 	btop
 	curl
@@ -145,8 +154,13 @@ SERVER_PACKAGES=(
 	fzf
 	github-cli
 	git
+	git-delta
 	htop
+	lazygit
 	less
+	lua-language-server
+	marksman
+	mise
 	neovim
 	openssh
 	python
@@ -161,6 +175,7 @@ SERVER_PACKAGES=(
 	ty
 	uv
 	yamlfmt
+	yazi
 	zoxide
 	zsh
 )
@@ -187,6 +202,12 @@ PC_TOOLS=(
 	bat
 	fd
 	btop
+	atuin
+	carapace
+	delta
+	lazygit
+	mise
+	yazi
 )
 
 SERVER_TOOLS=(
@@ -207,6 +228,12 @@ SERVER_TOOLS=(
 	bat
 	fd
 	btop
+	atuin
+	carapace
+	delta
+	lazygit
+	mise
+	yazi
 )
 
 KNOWN_TOOLS=(
@@ -231,6 +258,12 @@ KNOWN_TOOLS=(
 	bat
 	fd
 	btop
+	atuin
+	carapace
+	delta
+	lazygit
+	mise
+	yazi
 )
 
 declare -A KNOWN_TOOL_LOOKUP=()

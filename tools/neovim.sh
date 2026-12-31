@@ -7,10 +7,10 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/../lib/common.sh"
 
 require_non_root
-require_commands nvim tree-sitter stylua taplo yamlfmt shfmt shellcheck ty ruff
+require_commands nvim tree-sitter stylua taplo yamlfmt shfmt shellcheck ty ruff lua-language-server bash-language-server marksman
 
 print_section 'Neovim verification'
-for tool in nvim tree-sitter stylua taplo yamlfmt shfmt shellcheck ty ruff; do
+for tool in nvim tree-sitter stylua taplo yamlfmt shfmt shellcheck ty ruff lua-language-server bash-language-server marksman; do
 	verify_command "$tool" --version
 done
 

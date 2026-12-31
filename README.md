@@ -42,7 +42,7 @@ The PC profile installs:
 - NetworkManager, Bluetooth, PipeWire Pulse, WirePlumber, Power Profiles Daemon, UPower, DDC/CI brightness control, and the user SSH agent.
 - Ghostty, Nautilus (with nautilus-python), yazi, Zen Browser, imv, mpv, cava, satty, tesseract, and screen recording tools.
 - Qt6 multimedia/theming, Papirus, WhiteSur, Breeze, Adwaita fonts, JetBrainsMono Nerd Font, Inter, and the Bibata Modern Ice cursor theme.
-- Zsh, Git, GitHub CLI, Neovim with blink.cmp, Herdr, Ty, Ruff, uv, and all configured formatter and linter tooling.
+- Zsh (fast-syntax-highlighting, zsh-abbr, Atuin, Carapace), Git with delta, Lazygit, mise, GitHub CLI, Neovim (snacks.nvim, yazi.nvim, lualine.nvim, blink.cmp, lua_ls, bashls, marksman, ty), Herdr, Ruff, uv, and all configured formatter and linter tooling.
 - Docker, Docker Compose, and the complete CLI utility set.
 
 ### Server
@@ -50,7 +50,7 @@ The PC profile installs:
 The server profile omits GUI packages and installs:
 
 - Zsh, Git, GitHub CLI, OpenSSH, and the complete CLI development stack.
-- Neovim, Herdr, Ty, Ruff, uv, and all configured formatter and linter tooling.
+- Atuin, Carapace, delta, Lazygit, mise, yazi, Neovim (snacks.nvim, yazi.nvim, lualine.nvim, blink.cmp, lua_ls, bashls, marksman, ty), Herdr, Ruff, uv, and all configured formatter and linter tooling.
 - Docker and Docker Compose with daemon access for the target user.
 - The same single-package dotfiles tree through GNU Stow.
 
@@ -68,7 +68,7 @@ Tool order is dependency-aware:
 8. Enable profile-specific services and verify fonts.
 9. Verify Docker.
 10. Install stable Herdr when needed and verify the installation and Zsh completions.
-11. Verify the remaining development tools.
+11. Install Carapace from the latest verified GitHub release when needed and verify the remaining CLI tools (Atuin, delta, Lazygit, mise, yazi, and the rest).
 
 A failed tool is reported with its status, the final summary lists every failure, and `setup.sh` exits nonzero if any tool failed.
 
