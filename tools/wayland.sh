@@ -47,24 +47,24 @@ fi
 
 DOTFILES_SYSTEM_DIR="$HOME/dotfiles/system"
 [[ -d $DOTFILES_SYSTEM_DIR ]] ||
-	die "Missing impasto system assets at $DOTFILES_SYSTEM_DIR; run the stow tool first."
+	die "Missing studio system assets at $DOTFILES_SYSTEM_DIR; run the stow tool first."
 
-print_status 'Installing impasto SDDM, Plymouth, uinput, logind, PAM, and polkit system files'
-sudo mkdir -p /usr/share/sddm/themes /etc/sddm.conf.d /var/lib/impasto/faces \
+print_status 'Installing studio SDDM, Plymouth, uinput, logind, PAM, and polkit system files'
+sudo mkdir -p /usr/share/sddm/themes /etc/sddm.conf.d /var/lib/studio/faces \
 	/usr/share/plymouth/themes /etc/default/grub.d /etc/mkinitcpio.conf.d \
 	/etc/modules-load.d /etc/udev/rules.d /etc/systemd/logind.conf.d \
-	/etc/pam.d /usr/lib/impasto /usr/share/polkit-1/actions
-sudo cp -a "$DOTFILES_SYSTEM_DIR/usr/share/sddm/themes/impasto" /usr/share/sddm/themes/
-sudo cp -a "$DOTFILES_SYSTEM_DIR/etc/sddm.conf.d/10-impasto.conf" /etc/sddm.conf.d/10-impasto.conf
-sudo cp -a "$DOTFILES_SYSTEM_DIR/usr/share/plymouth/themes/impasto" /usr/share/plymouth/themes/
-sudo cp -a "$DOTFILES_SYSTEM_DIR/etc/default/grub.d/impasto.cfg" /etc/default/grub.d/impasto.cfg
-sudo cp -a "$DOTFILES_SYSTEM_DIR/etc/mkinitcpio.conf.d/impasto.conf" /etc/mkinitcpio.conf.d/impasto.conf
-sudo plymouth-set-default-theme impasto
-sudo cp -a "$DOTFILES_SYSTEM_DIR/etc/pam.d/impasto-face" /etc/pam.d/impasto-face
-sudo cp -a "$DOTFILES_SYSTEM_DIR/etc/modules-load.d/impasto-uinput.conf" /etc/modules-load.d/
-sudo cp -a "$DOTFILES_SYSTEM_DIR/etc/udev/rules.d/70-impasto-uinput.rules" /etc/udev/rules.d/
-sudo cp -a "$DOTFILES_SYSTEM_DIR/etc/systemd/logind.conf.d/10-impasto.conf" /etc/systemd/logind.conf.d/
-sudo cp -a "$DOTFILES_SYSTEM_DIR/usr/lib/impasto/." /usr/lib/impasto/
+	/etc/pam.d /usr/lib/studio /usr/share/polkit-1/actions
+sudo cp -a "$DOTFILES_SYSTEM_DIR/usr/share/sddm/themes/studio" /usr/share/sddm/themes/
+sudo cp -a "$DOTFILES_SYSTEM_DIR/etc/sddm.conf.d/10-studio.conf" /etc/sddm.conf.d/10-studio.conf
+sudo cp -a "$DOTFILES_SYSTEM_DIR/usr/share/plymouth/themes/studio" /usr/share/plymouth/themes/
+sudo cp -a "$DOTFILES_SYSTEM_DIR/etc/default/grub.d/studio.cfg" /etc/default/grub.d/studio.cfg
+sudo cp -a "$DOTFILES_SYSTEM_DIR/etc/mkinitcpio.conf.d/studio.conf" /etc/mkinitcpio.conf.d/studio.conf
+sudo plymouth-set-default-theme studio
+sudo cp -a "$DOTFILES_SYSTEM_DIR/etc/pam.d/studio-face" /etc/pam.d/studio-face
+sudo cp -a "$DOTFILES_SYSTEM_DIR/etc/modules-load.d/studio-uinput.conf" /etc/modules-load.d/
+sudo cp -a "$DOTFILES_SYSTEM_DIR/etc/udev/rules.d/70-studio-uinput.rules" /etc/udev/rules.d/
+sudo cp -a "$DOTFILES_SYSTEM_DIR/etc/systemd/logind.conf.d/10-studio.conf" /etc/systemd/logind.conf.d/
+sudo cp -a "$DOTFILES_SYSTEM_DIR/usr/lib/studio/." /usr/lib/studio/
 sudo cp -a "$DOTFILES_SYSTEM_DIR/usr/share/polkit-1/actions/." /usr/share/polkit-1/actions/
 sudo udevadm control --reload-rules
 print_warning 'Run "sudo mkinitcpio -P" and regenerate your bootloader configuration to activate the Plymouth boot splash.'

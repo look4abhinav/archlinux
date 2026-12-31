@@ -38,7 +38,7 @@ The first setup step asks for confirmation, performs a full system upgrade, and 
 
 The PC profile installs:
 
-- Hyprland, UWSM, SDDM, Plymouth, Quickshell (impasto shell for bar, lockscreen, idle, launcher, notifications, OSD, clipboard, capture, and session menu), and awww.
+- Hyprland, UWSM, SDDM, Plymouth, Quickshell (studio shell for bar, lockscreen, idle, launcher, notifications, OSD, clipboard, capture, and session menu), and awww.
 - NetworkManager, Bluetooth, PipeWire Pulse, WirePlumber, Power Profiles Daemon, UPower, DDC/CI brightness control, and the user SSH agent.
 - Ghostty, Nautilus (with nautilus-python), yazi, Zen Browser, imv, mpv, cava, satty, tesseract, and screen recording tools.
 - Qt6 multimedia/theming, Papirus, WhiteSur, Breeze, Adwaita fonts, JetBrainsMono Nerd Font, Inter, and the Bibata Modern Ice cursor theme.
@@ -64,7 +64,7 @@ Tool order is dependency-aware:
 4. Configure the Zsh login shell.
 5. Verify the stowed Git configuration.
 6. Smoke-test the stowed Neovim configuration.
-7. Install impasto system assets and enable SDDM.
+7. Install studio system assets and enable SDDM.
 8. Enable profile-specific services and verify fonts.
 9. Verify Docker.
 10. Install stable Herdr when needed and verify the installation and Zsh completions.
@@ -99,7 +99,7 @@ The server profile enables `sshd.service`.
 
 Stock Arch `sshd` permits password authentication. The services tool prints a warning after enabling it: install an `authorized_keys` file and consider setting `PasswordAuthentication no` before exposing the machine.
 
-The Wayland setup sets Nautilus as the default file manager, links `~/Nextcloud/Wallpapers` to `~/.local/share/wallpapers` when present, and deploys the `impasto` SDDM, Plymouth, uinput, logind, PAM, and polkit files from `~/dotfiles/system/` after Stow has checked out the dotfiles. It sets the Plymouth theme and prints the commands to rebuild the initramfs and bootloader configuration, enables `sddm.service`, and sets `graphical.target` as the default target for the PC profile. It does not start a display manager during setup. Reboot after completing installation.
+The Wayland setup sets Nautilus as the default file manager, links `~/Nextcloud/Wallpapers` to `~/.local/share/wallpapers` when present, and deploys the `studio` SDDM, Plymouth, uinput, logind, PAM, and polkit files from `~/dotfiles/system/` after Stow has checked out the dotfiles. It sets the Plymouth theme and prints the commands to rebuild the initramfs and bootloader configuration, enables `sddm.service`, and sets `graphical.target` as the default target for the PC profile. It does not start a display manager during setup. Reboot after completing installation.
 
 ## Herdr
 
