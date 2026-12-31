@@ -34,27 +34,31 @@ TOOLS=(
 	docker
 	herdr
 	zen-browser
-	tree-sitter-cli
-	zoxide
-	eza
-	fzf
-	ripgrep
-	bat
-	fd
-	btop
-	atuin
 	carapace
+)
+
+VERIFY_CMDS=(
+	atuin
+	bat
+	btop
 	delta
+	eza
+	fd
+	fzf
 	lazygit
 	mise
+	rg
+	tree-sitter
+	ya
 	yazi
+	zoxide
 )
 
 make_case() {
 	local name=$1
 	local failing_tool=$2
 	local case_dir="$TEST_ROOT/$name"
-	local tool
+	local tool cmd
 
 	mkdir -p "$case_dir/lib" "$case_dir/tools" "$case_dir/bin"
 	cp "$REPO_DIR/setup.sh" "$case_dir/setup.sh"
@@ -62,39 +66,31 @@ make_case() {
 
 	for tool in "${TOOLS[@]}"; do
 		if [[ $tool == "$failing_tool" ]]; then
-			cat >"$case_dir/tools/$tool.sh" <<'EOF'
+			cat >"$case_dir/tools/$tool.sh" <<'TOOL_FAIL_EOF'
 #!/usr/bin/env bash
 name=${0##*/}
 printf '%s\n' "${name%.sh}" >>"${TOOL_LOG:?}"
 exit 42
-EOF
+TOOL_FAIL_EOF
 		else
-			cat >"$case_dir/tools/$tool.sh" <<'EOF'
+			cat >"$case_dir/tools/$tool.sh" <<'TOOL_OK_EOF'
 #!/usr/bin/env bash
 name=${0##*/}
 printf '%s\n' "${name%.sh}" >>"${TOOL_LOG:?}"
 exit 0
-EOF
+TOOL_OK_EOF
 		fi
 		chmod 700 "$case_dir/tools/$tool.sh"
 	done
 
+	for cmd in "${VERIFY_CMDS[@]}"; do
+		printf '#!/usr/bin/env bash\nprintf "%s 1.0.0\\n"\n' "$cmd" >"$case_dir/bin/$cmd"
+		chmod 700 "$case_dir/bin/$cmd"
+	done
+
 	printf '#!/usr/bin/env bash\nexec "$@"\n' >"$case_dir/bin/sudo"
 	printf '#!/usr/bin/env bash\nexit 0\n' >"$case_dir/bin/pacman"
-	cat >"$case_dir/bin/dialog" <<'EOF'
-#!/usr/bin/env bash
-if [[ ${DIALOG_CANCEL:-0} == 1 ]]; then
-	exit 1
-fi
-for argument in "$@"; do
-	if [[ $argument == --menu ]]; then
-		printf '%s\n' "${DIALOG_PROFILE:-server}" >&2
-		break
-	fi
-done
-exit 0
-EOF
-	chmod 700 "$case_dir/bin/sudo" "$case_dir/bin/pacman" "$case_dir/bin/dialog"
+	chmod 700 "$case_dir/bin/sudo" "$case_dir/bin/pacman"
 	printf '%s' "$case_dir"
 }
 
@@ -111,14 +107,13 @@ assert_not_contains() {
 }
 
 run_case() {
-	local cancel=$1
+	local answers=$1
 	local case_dir=$2
 	local tool_log=$3
-	local profile=${4:-server}
 	local output status
 
 	set +e
-	output=$(printf 'y\n' | NO_COLOR=1 DIALOG_CANCEL="$cancel" DIALOG_PROFILE="$profile" TOOL_LOG="$tool_log" PATH="$case_dir/bin:$PATH" \
+	output=$(printf '%b' "$answers" | NO_COLOR=1 TOOL_LOG="$tool_log" PATH="$case_dir/bin:$PATH" \
 		script -qefc "bash '$case_dir/setup.sh'" /dev/null 2>&1)
 	status=$?
 	set -e
@@ -146,20 +141,16 @@ set -e
 assert_contains "$output" 'An interactive terminal is required.'
 assert_not_contains "$output" 'BASH_SOURCE'
 
-print_section 'Orchestrator success path'
+print_section 'Orchestrator success path (server)'
 case_dir=$(make_case success '')
 tool_log="$TEST_ROOT/success-order"
 set +e
-output=$(run_case 0 "$case_dir" "$tool_log")
+output=$(run_case 'y\n2\ny\n' "$case_dir" "$tool_log")
 status=$?
 set -e
 ((status == 0)) || die "Successful setup simulation failed with status $status"
 assert_contains "$output" 'Setup completed in'
-expected_order=(
-	base-devel stow zsh git neovim services uv docker herdr
-	tree-sitter-cli zoxide eza fzf ripgrep bat fd btop
-	atuin carapace delta lazygit mise yazi
-)
+expected_order=(base-devel stow zsh git neovim services uv docker herdr carapace)
 mapfile -t actual_order <"$tool_log"
 [[ ${actual_order[*]} == "${expected_order[*]}" ]] ||
 	die "Tool order mismatch: ${actual_order[*]}"
@@ -168,16 +159,12 @@ print_section 'Orchestrator PC success path'
 case_dir=$(make_case pc-success '')
 tool_log="$TEST_ROOT/pc-order"
 set +e
-output=$(run_case 0 "$case_dir" "$tool_log" pc)
+output=$(run_case 'y\n1\ny\n' "$case_dir" "$tool_log")
 status=$?
 set -e
 ((status == 0)) || die "Successful PC setup simulation failed with status $status"
 assert_contains "$output" 'Profile: PC (full desktop)'
-expected_pc_order=(
-	base-devel paru stow zsh git neovim wayland services fonts uv docker herdr
-	zen-browser tree-sitter-cli zoxide eza fzf ripgrep bat fd btop
-	atuin carapace delta lazygit mise yazi
-)
+expected_pc_order=(base-devel paru stow zsh git neovim wayland services fonts uv docker herdr zen-browser carapace)
 mapfile -t actual_pc_order <"$tool_log"
 [[ ${actual_pc_order[*]} == "${expected_pc_order[*]}" ]] ||
 	die "PC tool order mismatch: ${actual_pc_order[*]}"
@@ -185,7 +172,7 @@ mapfile -t actual_pc_order <"$tool_log"
 print_section 'Orchestrator tool failure path'
 case_dir=$(make_case tool-failure neovim)
 set +e
-output=$(run_case 0 "$case_dir" "$TEST_ROOT/failure-order")
+output=$(run_case 'y\n2\ny\n' "$case_dir" "$TEST_ROOT/failure-order")
 status=$?
 set -e
 ((status != 0)) || die 'Tool failure simulation incorrectly succeeded'
@@ -196,7 +183,7 @@ assert_not_contains "$output" 'Setup completed in'
 print_section 'Orchestrator cancellation path'
 case_dir=$(make_case cancellation '')
 set +e
-output=$(run_case 1 "$case_dir" "$TEST_ROOT/cancel-order")
+output=$(run_case 'y\nx\n' "$case_dir" "$TEST_ROOT/cancel-order")
 status=$?
 set -e
 ((status != 0)) || die 'Cancellation simulation incorrectly succeeded'

@@ -7,7 +7,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/../lib/common.sh"
 
 require_non_root
-require_commands curl mktemp rm sh stat sha256sum
+require_commands curl mktemp rm sh sha256sum
 
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -32,16 +32,15 @@ else
 	if ! curl -fsSL https://herdr.dev/install.sh --output "$INSTALLER"; then
 		die 'Failed to download the Herdr installer.'
 	fi
-	# The installer is intentionally unpinned (latest by design); logging the
-	# size and checksum keeps an audit trail of the exact artifact that ran.
-	if ! installer_size=$(stat -c %s "$INSTALLER"); then
-		die 'Unable to determine the Herdr installer size.'
+	actual_sha256=$(sha256sum "$INSTALLER") || die 'Unable to checksum the Herdr installer.'
+	actual_sha256=${actual_sha256%% *}
+	expected_sha256=${HERDR_INSTALLER_SHA256:-}
+	if [[ -z $expected_sha256 ]]; then
+		die "Refusing to execute unverified remote installer (sha256: $actual_sha256). Inspect it and rerun with HERDR_INSTALLER_SHA256=$actual_sha256."
 	fi
-	if ! installer_sha256=$(sha256sum "$INSTALLER"); then
-		die 'Unable to checksum the Herdr installer.'
+	if [[ $actual_sha256 != "$expected_sha256" ]]; then
+		die "Herdr installer sha256 mismatch: expected $expected_sha256, got $actual_sha256."
 	fi
-	print_status "Herdr installer size: $installer_size bytes"
-	print_status "Herdr installer sha256: ${installer_sha256%% *}"
 	if ! sh "$INSTALLER"; then
 		die 'Herdr installation failed.'
 	fi

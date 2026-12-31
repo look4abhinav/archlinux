@@ -81,7 +81,7 @@ else
 	print_status 'Running setup.sh'
 	(
 		cd -- "$INSTALL_DIR"
-		bash setup.sh
+		bash setup.sh "$@"
 	)
 fi
 

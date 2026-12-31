@@ -51,15 +51,15 @@ else
 fi
 
 print_section 'Desktop manifest'
-for required_pkg in quickshell upower awww nautilus qt6-multimedia plymouth; do
+for required_pkg in quickshell upower awww nautilus greetd cage tesseract tesseract-data-eng; do
 	if ! grep -qE "^[[:space:]]*${required_pkg}$" "$REPO_DIR/setup.sh"; then
-		print_error "PC_PACKAGES is missing ${required_pkg}"
+		print_error "setup.sh is missing ${required_pkg}"
 		status=1
 	fi
 done
-for obsolete_pkg in waybar cliphist fuzzel hypridle hyprlock hyprpaper mako slurp thunar; do
+for obsolete_pkg in dialog sddm plymouth htop ydotool waybar cliphist fuzzel hypridle hyprlock hyprpaper mako slurp thunar; do
 	if grep -qE "^[[:space:]]*${obsolete_pkg}$" "$REPO_DIR/setup.sh"; then
-		print_error "PC_PACKAGES still contains ${obsolete_pkg}"
+		print_error "setup.sh still contains ${obsolete_pkg}"
 		status=1
 	fi
 done

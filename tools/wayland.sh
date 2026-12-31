@@ -8,17 +8,17 @@ source "$SCRIPT_DIR/../lib/common.sh"
 
 require_non_root
 
-require_commands paru plymouth-set-default-theme systemctl sudo
-require_packages sddm quickshell upower plymouth
+require_commands paru systemctl sudo install
+require_packages greetd cage quickshell upower
 
 COMPETING_DISPLAY_MANAGERS=(
 	gdm.service
 	lightdm.service
+	sddm.service
 	xdm.service
 	ly.service
-	greetd.service
 	lxdm.service
-	nodem.service
+	nodm.service
 )
 
 for service in "${COMPETING_DISPLAY_MANAGERS[@]}"; do
@@ -27,11 +27,11 @@ for service in "${COMPETING_DISPLAY_MANAGERS[@]}"; do
 	fi
 done
 
-print_section 'Wayland and SDDM setup'
+print_section 'Wayland, greetd, and GRUB setup'
 
-print_status 'Installing desktop extras'
-if ! paru -S --needed --noconfirm bibata-cursor-theme whitesur-icon-theme wl-screenrec mpvpaper; then
-	die 'Failed to install the required AUR packages.'
+print_status 'Installing cursor theme from AUR'
+if ! paru -S --needed --noconfirm bibata-cursor-theme; then
+	die 'Failed to install bibata-cursor-theme.'
 fi
 
 if command -v xdg-mime >/dev/null 2>&1; then
@@ -39,51 +39,40 @@ if command -v xdg-mime >/dev/null 2>&1; then
 	xdg-mime default org.gnome.Nautilus.desktop inode/directory
 fi
 
-if [[ -d $HOME/Nextcloud/Wallpapers && ! -e $HOME/.local/share/wallpapers ]]; then
-	print_status 'Linking ~/Nextcloud/Wallpapers to ~/.local/share/wallpapers'
-	mkdir -p "$HOME/.local/share"
-	ln -sfn "$HOME/Nextcloud/Wallpapers" "$HOME/.local/share/wallpapers"
-fi
-
 DOTFILES_SYSTEM_DIR="$HOME/dotfiles/system"
 [[ -d $DOTFILES_SYSTEM_DIR ]] ||
-	die "Missing studio system assets at $DOTFILES_SYSTEM_DIR; run the stow tool first."
+	die "Missing system assets at $DOTFILES_SYSTEM_DIR; run the stow tool first."
 
-print_status 'Installing studio SDDM, Plymouth, uinput, logind, PAM, and polkit system files'
-sudo mkdir -p /usr/share/sddm/themes /etc/sddm.conf.d /var/lib/studio/faces \
-	/usr/share/plymouth/themes /etc/default/grub.d /etc/mkinitcpio.conf.d \
-	/etc/modules-load.d /etc/udev/rules.d /etc/systemd/logind.conf.d \
-	/etc/pam.d /usr/lib/studio /usr/share/polkit-1/actions
-sudo cp -a "$DOTFILES_SYSTEM_DIR/usr/share/sddm/themes/studio" /usr/share/sddm/themes/
-sudo cp -a "$DOTFILES_SYSTEM_DIR/etc/sddm.conf.d/10-studio.conf" /etc/sddm.conf.d/10-studio.conf
-sudo cp -a "$DOTFILES_SYSTEM_DIR/usr/share/plymouth/themes/studio" /usr/share/plymouth/themes/
-sudo cp -a "$DOTFILES_SYSTEM_DIR/etc/default/grub.d/studio.cfg" /etc/default/grub.d/studio.cfg
-sudo cp -a "$DOTFILES_SYSTEM_DIR/etc/mkinitcpio.conf.d/studio.conf" /etc/mkinitcpio.conf.d/studio.conf
-sudo plymouth-set-default-theme studio
-sudo cp -a "$DOTFILES_SYSTEM_DIR/etc/pam.d/studio-face" /etc/pam.d/studio-face
-sudo cp -a "$DOTFILES_SYSTEM_DIR/etc/modules-load.d/studio-uinput.conf" /etc/modules-load.d/
-sudo cp -a "$DOTFILES_SYSTEM_DIR/etc/udev/rules.d/70-studio-uinput.rules" /etc/udev/rules.d/
-sudo cp -a "$DOTFILES_SYSTEM_DIR/etc/systemd/logind.conf.d/10-studio.conf" /etc/systemd/logind.conf.d/
-sudo cp -a "$DOTFILES_SYSTEM_DIR/usr/lib/studio/." /usr/lib/studio/
-sudo cp -a "$DOTFILES_SYSTEM_DIR/usr/share/polkit-1/actions/." /usr/share/polkit-1/actions/
-sudo udevadm control --reload-rules
-print_warning 'Run "sudo mkinitcpio -P" and regenerate your bootloader configuration to activate the Plymouth boot splash.'
+print_status 'Installing gunmetal GRUB theme and greetd greeter'
+sudo install -d -o root -g root -m 0755 \
+	/etc/default/grub.d \
+	/usr/share/grub/themes/gunmetal \
+	/etc/greetd/quickshell \
+	/etc/polkit-1/rules.d \
+	/usr/local/bin
 
-print_status 'Enabling SDDM and setting the graphical target as default'
-if ! sudo systemctl enable sddm.service; then
-	die 'Failed to enable sddm.service.'
-fi
-if ! sudo systemctl set-default graphical.target; then
-	die 'Failed to set graphical.target as the default target.'
-fi
-if ! systemctl is-enabled --quiet sddm.service; then
-	die 'sddm.service is not enabled after configuration.'
-fi
-if ! default_target=$(systemctl get-default); then
-	die 'Failed to read the default systemd target.'
-fi
-if [[ $default_target != graphical.target ]]; then
+for asset in "$DOTFILES_SYSTEM_DIR/usr/share/grub/themes/gunmetal/"*; do
+	sudo install -o root -g root -m 0644 "$asset" /usr/share/grub/themes/gunmetal/
+done
+sudo install -o root -g root -m 0644 \
+	"$DOTFILES_SYSTEM_DIR/etc/default/grub.d/gunmetal.cfg" /etc/default/grub.d/gunmetal.cfg
+sudo install -o root -g root -m 0644 \
+	"$DOTFILES_SYSTEM_DIR/etc/greetd/config.toml" /etc/greetd/config.toml
+sudo install -o root -g root -m 0644 \
+	"$DOTFILES_SYSTEM_DIR/etc/greetd/quickshell/shell.qml" /etc/greetd/quickshell/shell.qml
+sudo install -o root -g root -m 0644 \
+	"$DOTFILES_SYSTEM_DIR/etc/polkit-1/rules.d/50-power-profiles.rules" /etc/polkit-1/rules.d/50-power-profiles.rules
+sudo install -o root -g root -m 0755 \
+	"$DOTFILES_SYSTEM_DIR/usr/local/bin/launch-greeter" /usr/local/bin/launch-greeter
+
+print_warning 'Run "sudo grub-mkconfig -o /boot/grub/grub.cfg" to activate the gunmetal GRUB theme.'
+
+print_status 'Enabling greetd and setting graphical.target as default'
+sudo systemctl enable greetd.service || die 'Failed to enable greetd.service.'
+sudo systemctl set-default graphical.target || die 'Failed to set graphical.target as default.'
+systemctl is-enabled --quiet greetd.service || die 'greetd.service is not enabled after configuration.'
+default_target=$(systemctl get-default) || die 'Failed to read the default systemd target.'
+[[ $default_target == graphical.target ]] ||
 	die "Expected graphical.target as the default target, found: $default_target"
-fi
 
-print_success 'Wayland and SDDM setup complete.'
+print_success 'Wayland and greetd setup complete.'
